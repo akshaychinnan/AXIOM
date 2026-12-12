@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openai.example/schemas/log-source-manifest.schema.json",
+  "title": "Automotive log source manifest",
+  "type": "object",
+  "required": ["manifest_version", "run_id", "generated_at", "inventory_kind", "roots", "files", "summary", "policy"],
+  "properties": {
+    "manifest_version": {"type": "string"},
+    "run_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "inventory_kind": {"const": "automotive_logs"},
+    "roots": {"type": "array", "items": {"$ref": "#/$defs/root"}},
+    "files": {"type": "array", "items": {"$ref": "#/$defs/file"}},
+    "summary": {"type": "object"},
+    "policy": {"type": "object"}
+  },
+  "$defs": {
+    "root": {
+      "type": "object",
+      "required": ["root_id", "label", "kind", "status", "enumeration_complete"],
+      "properties": {
+        "root_id": {"type": "string"}, "label": {"type": "string"}, "kind": {"const": "logs"},
+        "status": {"type": "string"}, "enumeration_complete": {"type": "boolean"},
+        "files_seen": {"type": "integer", "minimum": 0}, "files_classified": {"type": "integer", "minimum": 0},
+        "excluded_count": {"type": "integer", "minimum": 0}, "errors": {"type": "array"}
+      },
+      "additionalProperties": true
+    },
+    "file": {
+      "type": "object",
+      "required": ["path", "status", "kind"],
+      "properties": {
+        "file_id": {"type": ["string", "null"]}, "root_id": {"type": "string"},
+        "path": {"type": "string"}, "kind": {"const": "logs"},
+        "format": {"enum": ["DLT", "MF4", "MDF", "PCAP", "PCAPNG"]},
+        "extension": {"type": "string"}, "size_bytes": {"type": "integer", "minimum": 0},
+        "modified_at": {"type": "string", "format": "date-time"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "status": {"type": "string"}, "hash_status": {"type": "string"}, "duplicate_of": {"type": "string"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

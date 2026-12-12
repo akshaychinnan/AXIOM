@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okf-rca:asset-extraction:1.0",
+  "title": "OKF RCA Asset Extraction Record",
+  "type": "object",
+  "required": ["asset_id", "source", "file", "status", "coverage", "extracted_content", "errors"],
+  "properties": {
+    "asset_id": {"type": "string", "minLength": 1},
+    "source": {"type": "object", "required": ["page_id", "page_url", "attachment_id"], "properties": {"page_id": {"type": "string"}, "page_url": {"type": "string", "format": "uri"}, "attachment_id": {"type": ["string", "null"]}, "source_locator": {"type": ["string", "null"]}, "version": {"type": ["integer", "null"]}}, "additionalProperties": true},
+    "file": {"type": "object", "required": ["original_filename"], "properties": {"original_filename": {"type": "string"}, "local_path": {"type": ["string", "null"]}, "sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"}, "declared_mime_type": {"type": ["string", "null"]}, "detected_mime_type": {"type": ["string", "null"]}, "size_bytes": {"type": ["integer", "null"], "minimum": 0}}, "additionalProperties": true},
+    "status": {"enum": ["not_started", "downloaded", "extracted", "partial", "unsupported", "inaccessible", "failed", "duplicate", "unresolved_reference", "not_found", "out_of_scope"]},
+    "parser": {"type": ["string", "null"]},
+    "page_count": {"type": ["integer", "null"], "minimum": 0},
+    "slide_count": {"type": ["integer", "null"], "minimum": 0},
+    "sheet_names": {"type": "array", "items": {"type": "string"}},
+    "coverage": {"type": "object", "properties": {"text_extracted": {"type": "boolean"}, "tables_extracted": {"type": "boolean"}, "figures_reviewed": {"type": "boolean"}, "notes_extracted": {"type": "boolean"}, "formulas_preserved": {"type": "boolean"}, "ocr_used": {"type": "boolean"}, "vision_reviewed": {"type": "boolean"}, "unprocessed_locators": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true},
+    "extracted_content": {"type": "array", "items": {"type": "object", "required": ["locator", "kind", "text"], "properties": {"locator": {"type": "string"}, "kind": {"enum": ["page_text", "slide_text", "speaker_notes", "table", "chart", "diagram", "image_text", "worksheet", "formula", "schema", "metadata", "transcript", "other"]}, "text": {"type": "string"}, "source_object_id": {"type": ["string", "null"]}, "confidence_note": {"type": ["string", "null"]}}, "additionalProperties": true}},
+    "local_extraction_path": {"type": ["string", "null"]},
+    "duplicate_of": {"type": ["string", "null"]},
+    "errors": {"type": "array", "items": {"type": "object", "properties": {"stage": {"type": "string"}, "code": {"type": ["string", "null"]}, "message": {"type": "string"}, "locator": {"type": ["string", "null"]}}, "required": ["stage", "message"]}},
+    "processed_at": {"type": ["string", "null"], "format": "date-time"}
+  },
+  "additionalProperties": true
+}

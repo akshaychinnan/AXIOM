@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openai.example/schemas/engineering-specification-manifest.schema.json",
+  "title": "Engineering specification source manifest",
+  "type": "object",
+  "required": ["manifest_version", "run_id", "generated_at", "inventory_kind", "input_status", "roots", "files", "semantic_interpretation", "summary", "policy"],
+  "properties": {
+    "manifest_version": {"type": "string"},
+    "run_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "inventory_kind": {"const": "engineering_specifications"},
+    "input_status": {"enum": ["provided", "not_provided", "provided_but_no_usable_candidates"]},
+    "roots": {"type": "array", "items": {"type": "object", "required": ["root_id", "kind", "status", "enumeration_complete"], "properties": {"root_id": {"type": "string"}, "kind": {"const": "specifications"}, "status": {"type": "string"}, "enumeration_complete": {"type": "boolean"}}, "additionalProperties": true}},
+    "files": {"type": "array", "items": {"type": "object", "required": ["path", "status", "kind"], "properties": {"file_id": {"type": ["string", "null"]}, "root_id": {"type": "string"}, "path": {"type": "string"}, "kind": {"const": "specifications"}, "format": {"type": "string"}, "status": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}, "additionalProperties": true}},
+    "semantic_interpretation": {
+      "type": "object",
+      "required": ["status", "reason", "specification_presence_is_not_compatibility_proof", "semantic_interpretation_requires_explicit_parser_and_mapping_evidence"],
+      "properties": {
+        "status": {"enum": ["not_performed", "candidate_specs_present_unverified", "partially_performed", "performed"]},
+        "reason": {"type": ["string", "null"]},
+        "specification_presence_is_not_compatibility_proof": {"const": true},
+        "semantic_interpretation_requires_explicit_parser_and_mapping_evidence": {"const": true},
+        "verified_mappings": {"type": "array"}, "unresolved_mappings": {"type": "array"}, "compatibility_assessment": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "summary": {"type": "object"}, "policy": {"type": "object"}
+  },
+  "additionalProperties": true
+}

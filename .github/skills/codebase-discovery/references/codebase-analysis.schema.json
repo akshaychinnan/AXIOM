@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okf-rca:codebase-analysis:1.0",
+  "title": "OKF RCA Static Codebase Analysis",
+  "type": "object",
+  "required": ["schema_version", "run_id", "generated_at", "analysis_mode", "roots", "coverage", "project_structure", "components", "symbols", "dependencies", "entry_points", "execution_flows", "interfaces", "state_machines", "configuration", "failure_handling", "observability", "tests", "unresolved_items"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "analysis_mode": {"type": "string", "const": "static"},
+    "tools_used": {"type": "array", "items": {"type": "object", "required": ["name", "used"], "properties": {"name": {"type": "string"}, "used": {"type": "boolean"}, "version": {"type": ["string", "null"]}, "notes": {"type": "string"}}, "additionalProperties": true}},
+    "roots": {"type": "array", "items": {"type": "object", "required": ["root_id", "status"], "properties": {"root_id": {"type": "string"}, "status": {"enum": ["analyzed", "partially_analyzed", "inaccessible", "not_analyzed"]}, "modules": {"type": "array", "items": {"type": "string"}}, "notes": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true}},
+    "coverage": {"$ref": "#/$defs/coverage"},
+    "project_structure": {"type": "array", "items": {"$ref": "#/$defs/project"}},
+    "components": {"type": "array", "items": {"$ref": "#/$defs/component"}},
+    "symbols": {"type": "array", "items": {"$ref": "#/$defs/symbol"}},
+    "dependencies": {"type": "array", "items": {"$ref": "#/$defs/dependency"}},
+    "entry_points": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "execution_flows": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "interfaces": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "state_machines": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "configuration": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "failure_handling": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "observability": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "tests": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "unresolved_items": {"type": "array", "items": {"type": "object", "required": ["topic", "reason"], "properties": {"topic": {"type": "string"}, "reason": {"type": "string"}, "affected_paths": {"type": "array", "items": {"type": "string"}}, "impact": {"type": "string"}}, "additionalProperties": true}},
+    "methodology_notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "coverage": {"type": "object", "required": ["enumerated_files", "analyzed_files", "partially_analyzed_files", "uninspected_files", "enumeration_complete"], "properties": {"enumerated_files": {"type": "integer", "minimum": 0}, "analyzed_files": {"type": "integer", "minimum": 0}, "partially_analyzed_files": {"type": "integer", "minimum": 0}, "uninspected_files": {"type": "integer", "minimum": 0}, "excluded_files": {"type": "integer", "minimum": 0}, "enumeration_complete": {"type": "boolean"}, "coverage_by_language": {"type": "object", "additionalProperties": true}, "coverage_by_module": {"type": "object", "additionalProperties": true}, "limits": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true},
+    "evidence": {"type": "object", "required": ["file_id", "relative_path", "evidence_class"], "properties": {"file_id": {"type": "string"}, "relative_path": {"type": "string"}, "line_start": {"type": "integer", "minimum": 1}, "line_end": {"type": "integer", "minimum": 1}, "symbol": {"type": "string"}, "evidence_class": {"enum": ["implementation", "build_metadata", "configuration", "schema", "test_assertion", "comment_or_docstring", "static_analysis", "visual_observation", "inference"]}, "claim_strength": {"enum": ["direct", "corroborated", "indirect", "comment_only", "test_only", "inferred", "unknown"]}, "note": {"type": "string"}}, "additionalProperties": true},
+    "finding": {"type": "object", "required": ["name", "evidence"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string"}, "description": {"type": "string"}, "owner": {"type": "string"}, "trigger": {"type": "string"}, "direction": {"type": "string"}, "protocol": {"type": "string"}, "version": {"type": "string"}, "steps": {"type": "array", "items": {"type": "string"}}, "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}, "limitations": {"type": "array", "items": {"type": "string"}}, "inference": {"type": "boolean"}}, "additionalProperties": true},
+    "project": {"type": "object", "required": ["name", "role", "evidence"], "properties": {"name": {"type": "string"}, "path": {"type": "string"}, "role": {"type": "string"}, "languages": {"type": "array", "items": {"type": "string"}}, "build_system": {"type": "string"}, "targets": {"type": "array", "items": {"type": "string"}}, "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}}, "additionalProperties": true},
+    "component": {"type": "object", "required": ["id", "name", "kind", "evidence"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string"}, "responsibility": {"type": "string"}, "module": {"type": "string"}, "source_file_ids": {"type": "array", "items": {"type": "string"}}, "depends_on": {"type": "array", "items": {"type": "string"}}, "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}, "limitations": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true},
+    "symbol": {"type": "object", "required": ["name", "kind", "file_id", "relative_path", "evidence"], "properties": {"name": {"type": "string"}, "qualified_name": {"type": "string"}, "kind": {"type": "string"}, "visibility": {"type": "string"}, "file_id": {"type": "string"}, "relative_path": {"type": "string"}, "line_start": {"type": "integer", "minimum": 1}, "line_end": {"type": "integer", "minimum": 1}, "owner": {"type": "string"}, "evidence": {"$ref": "#/$defs/evidence"}, "limitations": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true},
+    "dependency": {"type": "object", "required": ["name", "dependency_kind", "evidence"], "properties": {"name": {"type": "string"}, "dependency_kind": {"type": "string"}, "version": {"type": "string"}, "scope": {"type": "string"}, "declared_in": {"type": "string"}, "used_by": {"type": "array", "items": {"type": "string"}}, "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}, "limitations": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true}
+  },
+  "additionalProperties": true
+}

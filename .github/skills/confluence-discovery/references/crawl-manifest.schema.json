@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okf-rca:crawl-manifest:1.0",
+  "title": "OKF RCA Confluence Crawl Manifest",
+  "type": "object",
+  "required": ["schema_version", "run_id", "started_at", "updated_at", "root", "effective_scope", "discovery_summary", "pages", "errors"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "started_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "root": {
+      "type": "object",
+      "required": ["url", "title"],
+      "properties": {
+        "url": {"type": "string", "format": "uri"},
+        "canonical_url": {"type": "string", "format": "uri"},
+        "page_id": {"type": ["string", "null"]},
+        "title": {"type": "string"},
+        "space_key": {"type": ["string", "null"]},
+        "instance_base_url": {"type": ["string", "null"], "format": "uri"},
+        "version": {"type": ["integer", "null"]},
+        "modified_at": {"type": ["string", "null"], "format": "date-time"}
+      },
+      "additionalProperties": true
+    },
+    "effective_scope": {
+      "type": "object",
+      "required": ["hierarchy", "same_instance_page_links", "allowed_spaces", "external_links", "historical_versions"],
+      "properties": {
+        "hierarchy": {"type": "boolean"},
+        "same_instance_page_links": {"type": "boolean"},
+        "allowed_spaces": {"type": "array", "items": {"type": "string"}},
+        "external_links": {"enum": ["inventory_only", "follow_allowlist"]},
+        "historical_versions": {"enum": ["current_only", "requested_history"]},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "discovery_summary": {
+      "type": "object",
+      "required": ["pages_discovered", "pages_fetched", "attachments_discovered", "pagination_complete"],
+      "properties": {
+        "pages_discovered": {"type": "integer", "minimum": 0},
+        "pages_fetched": {"type": "integer", "minimum": 0},
+        "attachments_discovered": {"type": "integer", "minimum": 0},
+        "unresolved_asset_references": {"type": "integer", "minimum": 0},
+        "pagination_complete": {"type": "boolean"},
+        "hierarchy_complete": {"type": "boolean"},
+        "page_links_complete": {"type": "boolean"},
+        "attachment_listings_complete": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["page_id", "title", "canonical_url", "depth", "discovered_via", "retrieval_status", "attachments", "links_found", "errors"],
+        "properties": {
+          "page_id": {"type": "string", "minLength": 1},
+          "title": {"type": "string"},
+          "canonical_url": {"type": "string", "format": "uri"},
+          "original_urls": {"type": "array", "items": {"type": "string"}},
+          "space_key": {"type": ["string", "null"]},
+          "parent_page_ids": {"type": "array", "items": {"type": "string"}},
+          "child_page_ids": {"type": "array", "items": {"type": "string"}},
+          "depth": {"type": "integer", "minimum": 0},
+          "discovered_via": {"type": "array", "items": {"enum": ["root", "child_hierarchy", "page_link", "macro", "manual_scope"]}},
+          "version": {"type": ["integer", "null"]},
+          "author": {"type": ["string", "null"]},
+          "created_at": {"type": ["string", "null"], "format": "date-time"},
+          "modified_at": {"type": ["string", "null"], "format": "date-time"},
+          "retrieval_status": {"enum": ["discovered", "fetched", "inaccessible", "not_found", "failed", "out_of_scope"]},
+          "raw_snapshot_path": {"type": ["string", "null"]},
+          "normalized_text_path": {"type": ["string", "null"]},
+          "content_representation": {"type": ["string", "null"]},
+          "links_found": {"type": "array", "items": {"type": "object", "required": ["url", "category", "scope_action"], "properties": {"url": {"type": "string"}, "canonical_url": {"type": ["string", "null"]}, "category": {"enum": ["confluence_page", "attachment", "external", "anchor", "unsupported", "unknown"]}, "target_page_id": {"type": ["string", "null"]}, "scope_action": {"enum": ["crawl", "inventory_only", "out_of_scope", "ignore", "unresolved"]}, "source_locator": {"type": ["string", "null"]}}, "additionalProperties": true}},
+          "attachments": {"type": "array", "items": {"type": "object", "required": ["asset_id", "filename", "discovery_status", "extraction_status"], "properties": {"asset_id": {"type": "string"}, "attachment_id": {"type": ["string", "null"]}, "filename": {"type": "string"}, "mime_type": {"type": ["string", "null"]}, "extension": {"type": ["string", "null"]}, "size_bytes": {"type": ["integer", "null"], "minimum": 0}, "version": {"type": ["integer", "null"]}, "download_uri": {"type": ["string", "null"]}, "local_path": {"type": ["string", "null"]}, "sha256": {"type": ["string", "null"]}, "discovery_status": {"enum": ["discovered", "matched_attachment", "unresolved_reference", "out_of_scope"]}, "extraction_status": {"enum": ["not_started", "downloaded", "extracted", "partial", "unsupported", "inaccessible", "failed", "duplicate"]}, "source_locator": {"type": ["string", "null"]}, "errors": {"type": "array"}}, "additionalProperties": true}},
+          "errors": {"type": "array"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "external_links": {"type": "array", "items": {"type": "object"}},
+    "out_of_scope_links": {"type": "array", "items": {"type": "object"}},
+    "errors": {"type": "array", "items": {"type": "object", "required": ["stage", "target", "category", "message"], "properties": {"stage": {"type": "string"}, "target": {"type": "string"}, "category": {"type": "string"}, "code": {"type": ["string", "null"]}, "at": {"type": ["string", "null"], "format": "date-time"}, "message": {"type": "string"}}, "additionalProperties": true}}
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:okf-rca:codebase-source-manifest:1.0",
+  "title": "OKF RCA Codebase Source Manifest",
+  "type": "object",
+  "required": ["schema_version", "run_id", "generated_at", "source_mode", "tool", "policy", "roots", "summary"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "source_mode": {"type": "string", "const": "codebase"},
+    "tool": {"type": "object", "required": ["name", "version"], "properties": {"name": {"type": "string"}, "version": {"type": "string"}}, "additionalProperties": true},
+    "policy": {"type": "object", "required": ["read_only", "symlinks_followed", "repository_code_executed", "secret_candidate_contents_read"], "properties": {"read_only": {"type": "boolean", "const": true}, "symlinks_followed": {"type": "boolean", "const": false}, "repository_code_executed": {"type": "boolean", "const": false}, "secret_candidate_contents_read": {"type": "boolean", "const": false}, "default_excluded_directories": {"type": "array", "items": {"type": "string"}}, "user_include_patterns": {"type": "array", "items": {"type": "string"}}, "user_exclude_patterns": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true},
+    "roots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/root"}},
+    "summary": {"type": "object", "required": ["root_count", "files", "analysis_eligible", "enumeration_complete"], "properties": {"root_count": {"type": "integer", "minimum": 0}, "roots_by_status": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}, "files": {"type": "integer", "minimum": 0}, "analysis_eligible": {"type": "integer", "minimum": 0}, "enumeration_complete": {"type": "boolean"}}, "additionalProperties": true}
+  },
+  "$defs": {
+    "root": {
+      "type": "object",
+      "required": ["root_id", "display_name", "root_locator", "status", "files", "excluded_items", "errors", "summary"],
+      "properties": {
+        "root_id": {"type": "string", "minLength": 1},
+        "display_name": {"type": "string", "minLength": 1},
+        "root_locator": {"type": "string", "minLength": 1},
+        "status": {"enum": ["inventoried", "partially_inventoried", "inaccessible", "invalid_root"]},
+        "path_note": {"type": "string"},
+        "project_markers": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+        "files": {"type": "array", "items": {"$ref": "#/$defs/file"}},
+        "excluded_items": {"type": "array", "items": {"type": "object", "required": ["path", "reason"], "properties": {"path": {"type": "string"}, "reason": {"type": "string"}}, "additionalProperties": true}},
+        "errors": {"type": "array", "items": {"type": "object", "required": ["path", "error"], "properties": {"path": {"type": "string"}, "error": {"type": "string"}}, "additionalProperties": true}},
+        "summary": {"type": "object", "required": ["candidates", "inventoried", "analysis_eligible", "enumeration_complete"], "properties": {"candidates": {"type": "integer", "minimum": 0}, "inventoried": {"type": "integer", "minimum": 0}, "analysis_eligible": {"type": "integer", "minimum": 0}, "sensitive_skipped": {"type": "integer", "minimum": 0}, "unsupported_or_binary": {"type": "integer", "minimum": 0}, "categories": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}, "languages": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}, "statuses": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}, "excluded": {"type": "integer", "minimum": 0}, "errors": {"type": "integer", "minimum": 0}, "enumeration_complete": {"type": "boolean"}}, "additionalProperties": true}
+      },
+      "additionalProperties": true
+    },
+    "file": {
+      "type": "object",
+      "required": ["relative_path", "file_name", "extension", "category", "language", "status", "analysis_eligible"],
+      "properties": {
+        "file_id": {"type": "string"},
+        "relative_path": {"type": "string", "minLength": 1},
+        "file_name": {"type": "string"},
+        "extension": {"type": "string"},
+        "category": {"type": "string"},
+        "language": {"type": "string"},
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "modified_at": {"type": "string", "format": "date-time"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "line_count": {"type": "integer", "minimum": 0},
+        "status": {"enum": ["inventoried", "inaccessible", "sensitive_skipped", "too_large_to_hash", "too_large_for_inline_analysis"]},
+        "analysis_eligible": {"type": "boolean"},
+        "duplicate_of": {"type": "string"},
+        "classification_note": {"type": "string"},
+        "errors": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

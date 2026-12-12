@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openai.example/schemas/log-analysis-summary.schema.json",
+  "title": "Automotive log analysis summary",
+  "type": "object",
+  "required": ["run_id", "analysis_scope", "format_coverage", "semantic_interpretation", "clock_domains", "limitations"],
+  "properties": {
+    "run_id": {"type": "string"},
+    "analysis_scope": {"const": "reusable_system_behavior"},
+    "format_coverage": {"type": "object"},
+    "semantic_interpretation": {"type": "object", "required": ["status", "warning"], "properties": {"status": {"enum": ["not_performed", "partially_performed", "performed"]}, "warning": {"type": ["string", "null"]}}, "additionalProperties": true},
+    "clock_domains": {"type": "array"},
+    "limitations": {"type": "array"},
+    "observations": {"type": "array"},
+    "recurring_sequences": {"type": "array"},
+    "cross_format_correlations": {"type": "array"}
+  },
+  "additionalProperties": true
+}
