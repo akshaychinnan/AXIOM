@@ -1,0 +1,12 @@
+# Temporary crawl and extraction working state; final manifests belong in provenance/.
+.okf-work/
+
+# Local tool credentials/configuration should never be committed.
+.env
+.env.*
+*.token
+*.cookie
+
+# Python helper/test artifacts
+__pycache__/
+*.py[cod]
